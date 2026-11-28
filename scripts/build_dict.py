@@ -387,7 +387,7 @@ def main() -> int:
     parser.add_argument("--unihan", required=True, help="directory with Unihan_Readings.txt and Unihan_Variants.txt (Unicode 18.0)")
     parser.add_argument("--essay", required=True, help="path to rime-essay's essay.txt")
     parser.add_argument("--corpus", help="classical corpus.jsonl (tongjiazi-resources, MIT): adds old words, favours old characters")
-    parser.add_argument("--version", default="0.2.0")
+    parser.add_argument("--version", default="1.0.0")
     parser.add_argument("--report", help="write a coverage report to this file")
     return build(parser.parse_args())
 

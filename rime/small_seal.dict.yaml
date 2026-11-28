@@ -9,7 +9,7 @@
 
 ---
 name: small_seal
-version: "0.2.0"
+version: "1.0.0"
 sort: by_weight
 use_preset_vocabulary: true
 vocabulary: small_seal_essay

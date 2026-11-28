@@ -4,7 +4,7 @@
 schema:
   schema_id: SmallSeal_Bopomofo
   name: 小篆註音
-  version: '0.1.0'
+  version: '1.0.0'
   author:
     - rime-small-seal
   description: |
