@@ -1,0 +1,91 @@
+# Rime schema
+# encoding: utf-8
+
+schema:
+  schema_id: SmallSeal_Pinyin
+  name: 小篆拼音
+  version: '0.1.0'
+  author:
+    - rime-small-seal
+  description: |
+    以漢語拼音輸入 Unicode 18.0 小篆字符（U+3D000–U+3FC3F）。
+    聲調可省略；ü 可打作 v（nv、lv），lüe 可打作 lve 或 lue。
+    候選旁的〔 〕內為對應的今字，可用「今字提示」開關關閉。
+    需要安裝支援小篆區的字體（例如崇羲篆體）才能看到字形。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: modern_hint
+    reset: 1
+    states: [ 今字隱, 今字顯 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+  - name: ascii_punct
+    states: [ 。，, ．， ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+  filters:
+    - simplifier@modern_hint
+    - uniquifier
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    # The dictionary spells ü as v and keeps a tone digit: "lv4", "zhong1".
+    - xform/^(.+)\d$/$1/                 # tones are optional: ignore them
+    - derive/^([jqxy])u/$1v/             # ju -> jv
+    - derive/^([nl])ve/$1ue/             # lve -> lue
+    - abbrev/^([a-z]).+$/$1/             # z   -> zhong
+    - abbrev/^([zcs]h).+$/$1/            # zh  -> zhong
+
+translator:
+  dictionary: small_seal
+  prism: SmallSeal_Pinyin
+  preedit_format:
+    - xform/([nl])v/$1ü/
+    - xform/([nl])ue/$1üe/
+    - xform/([jqxy])v/$1u/
+
+# Shows the modern character of each candidate as its comment.
+modern_hint:
+  option_name: modern_hint
+  opencc_config: small_seal_modern.json
+  tips: all
+  show_in_comment: true
+  comment_format:
+    - "xform/^(.+)$/〔$1〕/"
+
+punctuator:
+  import_preset: symbols
+
+key_binder:
+  import_preset: default
+
+recognizer:
+  import_preset: default
+  patterns:
+    punct: '^/([0-9]0?|[A-Za-z]+)$'
+
+menu:
+  page_size: 7

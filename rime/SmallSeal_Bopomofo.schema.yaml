@@ -1,0 +1,161 @@
+# Rime schema
+# encoding: utf-8
+
+schema:
+  schema_id: SmallSeal_Bopomofo
+  name: 小篆註音
+  version: '0.1.0'
+  author:
+    - rime-small-seal
+  description: |
+    以註音符號輸入 Unicode 18.0 小篆字符（U+3D000–U+3FC3F），
+    採用「大千式」鍵盤排列（與 Rime 內建的注音方案相同）。
+
+    空格鍵輸入第一聲，二、三、四聲與輕聲依序為 6、3、4、7。
+    聲調、韻母可省略。以 Shift+字母鍵（⇧A、⇧B……）選字，或用方向鍵、Tab 移動後回車上屏。
+    候選旁的〔 〕內為對應的今字，可用「今字提示」開關關閉。
+    需要安裝支援小篆區的字體（例如崇羲篆體）才能看到字形。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: modern_hint
+    reset: 1
+    states: [ 今字隱, 今字顯 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - fluency_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - script_translator
+  filters:
+    - simplifier@modern_hint
+    - uniquifier
+
+menu:
+  page_size: 7
+  alternative_select_keys: "ABCDEFGHIJ"
+  alternative_select_labels: ['⇧A', '⇧B', '⇧C', '⇧D', '⇧E', '⇧F', '⇧G', '⇧H', '⇧I', '⇧J']
+
+speller:
+  alphabet: '1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'
+  initials: '1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-'
+  finals: " 6347"
+  delimiter: "'"
+  use_space: true
+  algebra:
+    # Pinyin with tone digit (zhong1) -> bopomofo letters (ZuG1), then to keys.
+    # Capital letters stand for one bopomofo symbol each:
+    #   Z=ㄓ C=ㄔ S=ㄕ  A=ㄞ I=ㄟ O=ㄠ U=ㄡ M=ㄢ N=ㄣ K=ㄤ G=ㄥ R=ㄦ E=ㄝ  v=ㄩ
+    - xform/^m(\d)$/mu$1/          # 呣
+    - xform/^r5$/er5/
+    - xform/iu/iou/                # liu  -> liou
+    - xform/ui/uei/                # gui  -> guei
+    - xform/ong/ung/               # zhong -> zhung
+    - xform/^yi?/i/                # yi, ya, you, yue ... -> i, ia, iou, iue
+    - xform/^wu?/u/                # wu, wa, wei ... -> u, ua, uei
+    - xform/iu/v/                  # yu, yue, yuan, yun -> v, ve, van, vn
+    - xform/^([jqx])u/$1v/         # ju -> jv
+    - xform/([iuv])n/$1en/         # in, un, vn -> ien, uen, ven
+    - xform/^zhi?/Z/
+    - xform/^chi?/C/
+    - xform/^shi?/S/
+    - xform/^([zcsr])i/$1/         # zi, ci, si, ri: no final symbol
+    - xform/ai/A/
+    - xform/ei/I/
+    - xform/ao/O/
+    - xform/ou/U/
+    - xform/ang/K/
+    - xform/eng/G/
+    - xform/an/M/
+    - xform/en/N/
+    - xform/er/R/
+    - xform/eh/E/
+    - xform/([iv])e/$1E/
+    - derive/^(.+)\d$/$1/          # tones are optional
+    - abbrev/^([bpmfdtnlgkhjqxZCSrzcs]).+$/$1/
+    - 'xlit|bpmfdtnlgkhjqxZCSrzcsiuvaoeEAIOUMNKGR12345|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347|'
+
+translator:
+  dictionary: small_seal
+  prism: SmallSeal_Bopomofo
+  preedit_format:
+    - "xlit|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙ |"
+
+# Shows the modern character of each candidate as its comment.
+modern_hint:
+  option_name: modern_hint
+  opencc_config: small_seal_modern.json
+  tips: all
+  show_in_comment: true
+  comment_format:
+    - "xform/^(.+)$/〔$1〕/"
+
+punctuator:
+  full_shape:
+    " " : { commit: "　" }
+    "<" : { commit: "，" }
+    ">" : { commit: "。" }
+    "?" : [ ？, ／, ÷ ]
+    ":" : [ ：, ； ]
+    "'" : { pair: [ "‘", "’" ] }
+    "\"" : { pair: [ "“", "”" ] }
+    "\\" : [ 、, ＼ ]
+    "!" : { commit: ！ }
+    "(" : （
+    ")" : ）
+    "[" : [ 「, 【, 《, 〔, ［ ]
+    "]" : [ 」, 】, 》, 〕, ］ ]
+    "{" : [ 『, 〖, 〈, ｛ ]
+    "}" : [ 』, 〗, 〉, ｝ ]
+  half_shape:
+    "<" : { commit: "，" }
+    ">" : { commit: "。" }
+    "?" : [ ？, ／, "/", ÷ ]
+    ":" : [ ：, ； ]
+    "'" : { pair: [ "‘", "’" ] }
+    "\"" : { pair: [ "“", "”" ] }
+    "\\" : [ 、, "\\", ＼ ]
+    "!" : { commit: ！ }
+    "(" : （
+    ")" : ）
+    "[" : [ 「, 【, 《, 〔, ［ ]
+    "]" : [ 」, 】, 》, 〕, ］ ]
+    "{" : [ 『, 〖, 〈, ｛ ]
+    "}" : [ 』, 〗, 〉, ｝ ]
+
+editor:
+  bindings:
+    space: toggle_selection
+
+key_binder:
+  import_preset: default
+  bindings:
+    - { when: has_menu, accept: comma, send: comma }      # ㄝ
+    - { when: has_menu, accept: period, send: period }    # ㄡ
+    - { when: has_menu, accept: minus, send: minus }      # ㄦ
+    - { when: paging, accept: minus, send: Page_Up }
+    - { when: has_menu, accept: equal, send: Page_Down }
+
+recognizer:
+  patterns:
+    email: "^[a-z][-_.0-9a-z]*@.*$"
+    uppercase: "^[A-Z][-_+.'0-9A-Za-z]*$"
+    url: "^(www[.]|https?:|ftp:|mailto:).*$"
