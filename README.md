@@ -27,7 +27,32 @@ patch:
     - schema: SmallSeal_Bopomofo
 ```
 
-用 Control+` 或 F4 切換方案。其他前端（ibus、fcitx5、Weasel）請把 `install.sh` 的目的地改成各自的 Rime 資料夾。
+用 Control+` 或 F4 切換方案。
+
+### 手動安裝 Manual install
+
+不用 `install.sh` 時，把 [`rime/`](rime/) 資料夾裡的這 6 個檔案複製到 Rime 的使用者資料夾（`opencc` 是子資料夾）：
+
+| 檔案 | 放到 |
+|---|---|
+| `SmallSeal_Pinyin.schema.yaml` | 使用者資料夾 |
+| `SmallSeal_Bopomofo.schema.yaml` | 使用者資料夾 |
+| `small_seal.dict.yaml` | 使用者資料夾 |
+| `small_seal_essay.txt` | 使用者資料夾（和字典同一層） |
+| `opencc/small_seal_modern.json` | 使用者資料夾的 `opencc/` |
+| `opencc/small_seal_modern.txt` | 使用者資料夾的 `opencc/` |
+
+Rime 的使用者資料夾：
+
+| 輸入法 | 位置 |
+|---|---|
+| macOS 鼠鬚管 Squirrel | `~/Library/Rime` |
+| Windows 小狼毫 Weasel | `%APPDATA%\Rime` |
+| Linux ibus-rime | `~/.config/ibus/rime` |
+| Linux fcitx5-rime | `~/.local/share/fcitx5/rime` |
+| Android 同文 Trime | `/sdcard/rime` |
+
+複製後照上面加入 `schema_list`，再重新部署。`install.sh` 也可以指定資料夾：`./install.sh ~/.config/ibus/rime`。
 
 ## 看不到小篆字？
 
