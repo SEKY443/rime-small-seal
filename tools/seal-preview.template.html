@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小篆輸入測試</title>
+<style>
+  @font-face { font-family: "ChongXi"; src: url("fonts/chongxi.otf") format("opentype"); }
+  :root { --bg:#faf8f4; --fg:#2b2622; --muted:#7a7068; --card:#fff; --line:#ddd5ca; --accent:#a3361f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1d1b19; --fg:#ece6dd; --muted:#9a9187; --card:#26231f; --line:#3d3832; --accent:#e0745b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 -apple-system, "PingFang TC", sans-serif; }
+  main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 16px 3rem; }
+  h1 { font-size: 1.25rem; margin: 0 0 .25rem; }
+  p.lead { margin: 0 0 1rem; color: var(--muted); }
+  label.field { display:block; font-size:.85rem; color:var(--muted); margin: 1rem 0 .3rem; }
+  textarea { width:100%; min-height: 7rem; padding:.75rem; font: inherit; font-size: 1.25rem; color:var(--fg);
+             background:var(--card); border:1px solid var(--line); border-radius:8px; resize: vertical; }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .bar { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; margin:.6rem 0; font-size:.9rem; }
+  .bar label { display:flex; align-items:center; gap:.4rem; }
+  button { font:inherit; font-size:.9rem; color:var(--fg); background:var(--card); border:1px solid var(--line);
+           border-radius:6px; padding:.3rem .8rem; cursor:pointer; }
+  button:hover { border-color: var(--accent); }
+  #preview { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1rem 1.25rem;
+             min-height: 10rem; font-family:"ChongXi", serif; line-height:1.5; white-space:pre-wrap; word-break:break-all; overflow:auto; }
+  #preview.vertical { writing-mode: vertical-rl; height: 22rem; white-space: pre; }
+  #preview .miss { color: var(--accent); outline: 1px dashed var(--accent); }
+  #stats { color: var(--muted); font-size:.85rem; min-height:1.4em; }
+  footer { margin-top: 2rem; color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>小篆輸入測試</h1>
+  <p class="lead">切換到小篆輸入法，在下面的框裡打字。每個小篆字會換成對應的今字，用崇羲篆體顯示在預覽區。</p>
+
+  <label class="field" for="input">輸入（小篆原文，框裡可能顯示成方框）</label>
+  <textarea id="input" autofocus spellcheck="false" placeholder="在這裡打字…"></textarea>
+  <div class="bar">
+    <button id="copy-seal" type="button">複製小篆原文</button>
+    <button id="copy-modern" type="button">複製今字</button>
+    <button id="clear" type="button">清除</button>
+    <span id="stats" aria-live="polite"></span>
+  </div>
+
+  <label class="field" for="preview">預覽（崇羲篆體）</label>
+  <div class="bar">
+    <label><input type="checkbox" id="vertical"> 直排</label>
+    <label>字級 <input type="range" id="size" min="20" max="160" value="56"></label>
+  </div>
+  <div id="preview" role="region" aria-label="預覽"></div>
+
+  <footer>
+    字體：崇羲篆體 Chong Xi Small Seal，王心怡、季旭昇製作，中研院小學堂釋出（原檔未修改）。
+    對應表由 Unicode 18.0 SealSources、OpenCC 等資料產生，見 NOTICE。
+  </footer>
+</main>
+<script>
+"use strict";
+const FIRST = 0x3D000;
+// MAP[i] = modern character shown for seal code point FIRST + i (0 = the font has none).
+const MAP = /*MAP*/[];
+const input = document.getElementById("input");
+const preview = document.getElementById("preview");
+const stats = document.getElementById("stats");
+const isSeal = (cp) => cp >= FIRST && cp < FIRST + MAP.length;
+
+function render() {
+  const text = input.value;
+  preview.textContent = "";
+  const modern = [];
+  let seals = 0, missing = 0;
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (!isSeal(cp)) { preview.append(ch); modern.push(ch); continue; }
+    seals++;
+    const m = MAP[cp - FIRST];
+    if (m) {
+      const s = String.fromCodePoint(m);
+      preview.append(s); modern.push(s);
+    } else {
+      missing++;
+      const span = document.createElement("span");
+      span.className = "miss"; span.textContent = ch; span.title = "字體沒有這個字";
+      preview.append(span); modern.push(ch);
+    }
+  }
+  preview.dataset.modern = modern.join("");
+  stats.textContent = seals === 0 && text ? "沒有小篆字（輸入法是否已切換？）"
+    : seals ? seals + " 個小篆字" + (missing ? "，" + missing + " 個字體沒有字形（紅框）" : "") : "";
+}
+
+async function copy(text, button) {
+  try { await navigator.clipboard.writeText(text); } catch { input.select(); document.execCommand("copy"); }
+  const old = button.textContent; button.textContent = "已複製"; setTimeout(() => (button.textContent = old), 1200);
+}
+
+input.addEventListener("input", render);
+document.getElementById("clear").onclick = () => { input.value = ""; render(); input.focus(); };
+document.getElementById("copy-seal").onclick = (e) => copy(input.value, e.target);
+document.getElementById("copy-modern").onclick = (e) => copy(preview.dataset.modern || "", e.target);
+document.getElementById("vertical").onchange = (e) => preview.classList.toggle("vertical", e.target.checked);
+const size = document.getElementById("size");
+const applySize = () => (preview.style.fontSize = size.value + "px");
+size.oninput = applySize; applySize();
+render();
+</script>
+</body>
+</html>
