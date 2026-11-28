@@ -1,0 +1,31 @@
+rime-small-seal
+===============
+
+The code, schemas and original files of this project are MIT-licensed (see LICENSE), except
+rime/small_seal.dict.yaml and rime/small_seal_essay.txt (LGPL-3.0, see below).
+Data and fonts below keep their own licenses; the generated files in rime/ derive from them.
+
+Unicode Character Database: Unihan_Readings.txt, Unihan_Variants.txt, SealSources.txt (via data/seal-map.json)
+  Copyright © 1991-2026 Unicode, Inc. Unicode License v3: https://www.unicode.org/license.txt
+
+data/seal-map.json, data/seal-variants.json, data/original-forms.json
+  Copied from OpenSmallSealConverter (https://seky443.github.io/OpenSmallSealConverter/, MIT).
+  They in turn derive from:
+  - OpenCC SealVariants.txt (Apache-2.0), https://github.com/BYVoid/OpenCC
+  - shuowen.org data (Apache-2.0), https://github.com/shuowenjiezi/shuowen
+  - Shanggu fonts data (SIL OFL 1.1, data/licenses/Shanggu-OFL.txt), https://github.com/GuiWonder/Shanggu
+
+essay.txt from rime-essay (https://github.com/rime/rime-essay)
+  Copyright rime-essay contributors. Licensed under the GNU Lesser General Public License v3.0
+  (data/licenses/LGPL-3.0.txt, which builds on data/licenses/GPL-3.0.txt).
+  rime/small_seal_essay.txt (its words converted to seal characters, same weights) and
+  rime/small_seal.dict.yaml (character weights from its frequencies) are derived from it and are
+  distributed under the LGPL-3.0, not the MIT License. The same applies to files you generate with
+  scripts/build_dict.py from essay.txt.
+
+Chong Xi Small Seal font 崇羲篆體 (tools/fonts/chongxi.otf)
+  崇羲篆體 by 王心怡 and 季旭昇, released by Academia Sinica's Xiaoxuetang.
+  Redistributed unmodified with attribution, as in OpenSmallSealConverter (https://seky443.github.io/OpenSmallSealConverter/); no modification permitted.
+
+tongjiazi-resources corpus (only used to count characters and words while building the dictionary)
+  https://github.com/frederick-wang/tongjiazi-resources, MIT. The corpus itself is not included here.
